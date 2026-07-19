@@ -6,6 +6,7 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_community.chat_message_histories import ChatMessageHistory
 from llama_index.core import SimpleDirectoryReader, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
+from middleware.pii_masking import PrivacyCompliancePipeline
 from tools.math_tool import calculate_medication_volume
 from tools.knowledge_tool import create_knowledge_tool
 import os
@@ -14,6 +15,9 @@ load_dotenv()
 
 # Initialize LLM
 llm = ChatOpenAI(model=os.getenv("MODEL"), temperature=0.0, api_key=os.getenv("OPENAI_API_KEY"))
+
+# Privacy-masking middleware (mask before LLM, de-mask after output)
+pii_pipeline = PrivacyCompliancePipeline()
 
 # Load Knowledge Base
 reader = SimpleDirectoryReader(f"{os.getenv('KNOWLEDGE_MANUAL_PATH')}")
@@ -62,11 +66,14 @@ agent_with_memory = RunnableWithMessageHistory(
 session_config = {"configurable": {"session_id": "patient-001"}}
 
 def run_secure_turn(user_input: str) -> str:
+    """Mask PII before the agent runs; restore PII in the final local output."""
+    masked = pii_pipeline.transform_and_mask_payload(user_input)
     result = agent_with_memory.invoke(
-        {"input": user_input},
+        {"input": masked["compliant_payload"]},
         session_config,
     )
-    return result.get("output", "No output returned")
+    raw_output = result.get("output", "No output returned")
+    return pii_pipeline.demask_response_payload(raw_output, masked["secure_vault"])
 
 
 # Run agent with PII masking, tools, and memory
