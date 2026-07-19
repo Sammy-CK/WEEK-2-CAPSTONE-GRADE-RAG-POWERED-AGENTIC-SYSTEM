@@ -6,6 +6,8 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_community.chat_message_histories import ChatMessageHistory
 from llama_index.core import SimpleDirectoryReader, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
+from tools.math_tool import calculate_medication_volume
+from tools.knowledge_tool import create_knowledge_tool
 import os
 
 load_dotenv()
@@ -21,8 +23,9 @@ nodes = parser.get_nodes_from_documents(documents)
 index = VectorStoreIndex(nodes)
 base_query_engine = index.as_query_engine(similarity_top_k=2)
 
-#Defined tools
-tools = []
+# Define Tools
+knowledge_tool = create_knowledge_tool(base_query_engine)
+tools = [knowledge_tool, calculate_medication_volume]
 
 # Define Prompt Template (chat_history placeholder enables session memory)
 prompt = ChatPromptTemplate.from_messages([
