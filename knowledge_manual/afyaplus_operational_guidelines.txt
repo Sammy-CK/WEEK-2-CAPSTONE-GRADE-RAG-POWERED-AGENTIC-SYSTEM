@@ -1,0 +1,17 @@
+AfyaPlus Operational Guidelines
+
+Insurance Verification
+- Verify member ID before processing any outpatient insurance claim.
+- Emergency claims above KES 50,000 require supervisor approval within 24 hours.
+
+Clinical Routing
+- Maternal cases with high blood pressure must be routed to urgent care.
+- Routine follow-ups may use telemedicine when clinically appropriate.
+
+Data Privacy (Kenya Data Protection Act 2019)
+- Mask patient phone numbers and emails before sending data to external AI systems.
+- Never store unmasked PII in cloud AI logs.
+
+Staff and Procurement
+- Staff travel reimbursements are processed within 30 days of an approved claim.
+- Equipment purchases above 500 USD require director sign-off.
