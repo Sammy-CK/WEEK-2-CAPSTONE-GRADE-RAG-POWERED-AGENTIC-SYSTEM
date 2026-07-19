@@ -1,0 +1,8 @@
+python-dotenv
+langchain
+langchain-classic
+langchain-core
+langchain-community
+langchain-openai
+langchain-ollama
+llama-index-core
